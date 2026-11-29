@@ -94,19 +94,20 @@ class SyncService {
 
       for (var cliente in clientesPendientes) {
         try {
-          final clienteDesdeAPI = await _apiService.createCliente(cliente);
-
-          // Reemplazar el cliente local (ID temporal) por el del servidor
-          await clientesBox.delete(cliente.id);
-          await clientesBox.put(clienteDesdeAPI.id, clienteDesdeAPI);
-
-          // Las órdenes locales que apuntaban al ID temporal pasan al ID real
-          final ordenesDelCliente =
-              ordenesBox.values.where((o) => o.clienteId == cliente.id).toList();
-          for (var orden in ordenesDelCliente) {
-            await ordenesBox.put(orden.id, orden.copyWith(clienteId: clienteDesdeAPI.id));
+          final Cliente clienteDesdeAPI;
+          try {
+            clienteDesdeAPI = await _apiService.createCliente(cliente);
+          } on ApiException catch (e) {
+            // 422 con cédula ya registrada en el servidor (creado antes o desde la web):
+            // se usa ese mismo cliente en vez de quedar pendiente para siempre.
+            if (e.statusCode == 422 && await _vincularClienteExistente(cliente)) {
+              logd('Cliente ${cliente.nombreCompleto} ya existía en el servidor; vinculado.');
+              continue;
+            }
+            rethrow;
           }
 
+          await _reemplazarClienteLocal(cliente, clienteDesdeAPI);
           logd('Cliente sincronizado: ${cliente.nombreCompleto}');
         } catch (e) {
           logd('Error sincronizando cliente ${cliente.nombreCompleto}: $e');
@@ -117,6 +118,39 @@ class SyncService {
     } finally {
       _isSyncing = false;
     }
+  }
+
+  // Reemplaza el cliente local (ID temporal) por el del servidor y reasigna sus órdenes
+  Future<void> _reemplazarClienteLocal(Cliente local, Cliente remoto) async {
+    final clientesBox = Hive.box<Cliente>('clientes');
+    final ordenesBox = Hive.box<Orden>('ordenes');
+
+    await clientesBox.delete(local.id);
+    await clientesBox.put(remoto.id, remoto);
+
+    final ordenesDelCliente = ordenesBox.values.where((o) => o.clienteId == local.id).toList();
+    for (var orden in ordenesDelCliente) {
+      await ordenesBox.put(orden.id, orden.copyWith(clienteId: remoto.id));
+    }
+  }
+
+  // Si el servidor ya tiene un cliente con la misma cédula, se usa ese y devuelve true
+  Future<bool> _vincularClienteExistente(Cliente local) async {
+    final cedula = local.cedula.trim();
+    if (cedula.isEmpty) return false;
+
+    final clientes = await _apiService.getClientes();
+    Cliente? remoto;
+    for (final c in clientes) {
+      if (c.cedula.trim() == cedula) {
+        remoto = c;
+        break;
+      }
+    }
+    if (remoto == null) return false;
+
+    await _reemplazarClienteLocal(local, remoto);
+    return true;
   }
 
   /// Descarga el logo de la empresa (PNG) y lo devuelve en base64, o null si falla.

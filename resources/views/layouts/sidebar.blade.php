@@ -159,9 +159,13 @@
         // y al escribir en un buscador (con una pausa corta para no recargar en cada tecla).
         (function () {
             const KEY = 'sc-filtro-foco';
+            // Solo formularios GET declarados explícitamente, fuera de modales:
+            // un form sin atributo method o dentro de un modal (p. ej. cobrar un abono)
+            // nunca debe enviarse al cambiar un campo.
             const esFiltro = (el) => el.form
-                && el.form.method.toLowerCase() === 'get'
+                && (el.form.getAttribute('method') || '').toLowerCase() === 'get'
                 && el.form.closest('.main-content')
+                && !el.closest('.modal')
                 && !el.closest('[data-no-live]')
                 && el.name
                 && !['submit', 'button', 'hidden'].includes(el.type);

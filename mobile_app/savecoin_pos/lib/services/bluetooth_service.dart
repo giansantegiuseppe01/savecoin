@@ -163,8 +163,11 @@ class BluetoothService {
       
       if (macAddress == null) return false;
 
+      // Ruta rápida: conectar directamente por MAC (sin escanear)
+      if (await connectToDevice(BluetoothDevice.fromId(macAddress))) return true;
+
+      // Respaldo: buscar la impresora entre los dispositivos cercanos
       await startScan();
-      
       final device = _availableDevices.firstWhere(
         (d) => d.remoteId.toString() == macAddress,
         orElse: () => throw Exception('Dispositivo no encontrado'),
