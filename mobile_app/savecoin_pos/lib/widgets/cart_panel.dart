@@ -3,6 +3,43 @@ import '../models/cliente.dart';
 import '../providers/cart_provider.dart';
 import '../utils/constants.dart';
 
+/// Franja fija de 64 px con solo el icono del carrito y su contador.
+/// Al tocarla se despliega [CartPanel] de derecha a izquierda.
+class CartRail extends StatelessWidget {
+  final int itemCount;
+  final VoidCallback onAbrir;
+
+  const CartRail({super.key, required this.itemCount, required this.onAbrir});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 64,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        border: Border(left: BorderSide(color: Colors.grey[300]!)),
+      ),
+      child: Column(
+        children: [
+          Container(
+            width: double.infinity,
+            color: Colors.blue[700],
+            child: IconButton(
+              icon: Badge(
+                isLabelVisible: itemCount > 0,
+                label: Text('$itemCount'),
+                child: const Icon(Icons.shopping_cart, color: Colors.white),
+              ),
+              tooltip: 'Carrito',
+              onPressed: onAbrir,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class CartPanel extends StatelessWidget {
   final List<CartItem> cartItems;
   final double subtotal;

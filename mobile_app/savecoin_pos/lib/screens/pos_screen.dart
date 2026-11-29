@@ -35,6 +35,10 @@ class _POSScreenState extends State<POSScreen> {
   /// true mientras se guarda o cobra una orden (evita toques dobles).
   bool _busy = false;
 
+  // Paneles desplegables: en reposo solo quedan las franjas con icono
+  bool _catAbierta = false;
+  bool _carritoAbierto = false;
+
   /// Cliente que se usa al cobrar sin haber elegido uno.
   static final Cliente _clienteGeneral =
       Cliente(id: '', nombre: 'General', apellido: '', cedula: '');
@@ -323,14 +327,62 @@ class _POSScreenState extends State<POSScreen> {
           final anchoCarrito = (ancho * 0.33).clamp(250.0, 350.0);
           final compacto = ancho < 900;
 
-          return Row(
+          // Los paneles se despliegan encima del contenido (no lo empujan),
+          // así la vista de productos siempre tiene el mismo espacio.
+          final catPanel = CategorySidebar(
+            width: anchoCategorias,
+            categories: productProvider.categorias,
+            selectedCategory: productProvider.selectedCategoria,
+            onCategorySelected: (categoria) {
+              productProvider.filterByCategoria(categoria);
+              setState(() => _catAbierta = false);
+            },
+            onCerrar: () => setState(() => _catAbierta = false),
+          );
+
+          final cartPanel = CartPanel(
+            width: anchoCarrito,
+            cartItems: cartProvider.items,
+            subtotal: cartProvider.subtotal,
+            impuesto: cartProvider.impuesto,
+            total: cartProvider.total,
+            itemCount: cartProvider.itemCount,
+            aplicaIva: cartProvider.aplicaIva,
+            selectedCliente: orderProvider.selectedCliente,
+            ordenEnEdicion: orderProvider.currentOrden?.numeroRecibo,
+            busy: _busy,
+            onClienteSelected: () async {
+              final cliente = await Navigator.push<Cliente?>(
+                context,
+                MaterialPageRoute(builder: (_) => const ClientSelectorScreen()),
+              );
+              if (cliente != null) orderProvider.selectCliente(cliente);
+            },
+            onClearCart: () {
+              cartProvider.clear();
+              orderProvider.clearCurrentOrden();
+            },
+            onRemoveItem: cartProvider.removeItem,
+            onUpdateCantidad: cartProvider.updateCantidad,
+            onAplicaIvaChanged: cartProvider.setAplicaIva,
+            onSendToKitchen: _enviarACocina,
+            onPrintPreCuenta: _imprimirPreCuenta,
+            onCobrar: _cobrar,
+          );
+
+          final hayPanel = _catAbierta || _carritoAbierto;
+
+          return Stack(
             children: [
-              // Sidebar de Categorías (Izquierda)
-              CategorySidebar(
-                width: anchoCategorias,
-                categories: productProvider.categorias,
-                selectedCategory: productProvider.selectedCategoria,
-                onCategorySelected: productProvider.filterByCategoria,
+              Row(
+            children: [
+              // Franja de categorías (solo icono, a la izquierda)
+              CategoryRail(
+                filtrada: productProvider.selectedCategoria != null,
+                onAbrir: () => setState(() {
+                  _carritoAbierto = false;
+                  _catAbierta = true;
+                }),
               ),
 
               // Grid de Productos (Centro)
@@ -395,36 +447,54 @@ class _POSScreenState extends State<POSScreen> {
                 ),
               ),
 
-              // Panel del Carrito (Derecha). Los cambios del carrito no se
-              // guardan ni se imprimen hasta "Enviar a Cocina" o "Cobrar".
-              CartPanel(
-                width: anchoCarrito,
-                cartItems: cartProvider.items,
-                subtotal: cartProvider.subtotal,
-                impuesto: cartProvider.impuesto,
-                total: cartProvider.total,
+              // Franja del carrito (solo icono con contador, a la derecha)
+              CartRail(
                 itemCount: cartProvider.itemCount,
-                aplicaIva: cartProvider.aplicaIva,
-                selectedCliente: orderProvider.selectedCliente,
-                ordenEnEdicion: orderProvider.currentOrden?.numeroRecibo,
-                busy: _busy,
-                onClienteSelected: () async {
-                  final cliente = await Navigator.push<Cliente?>(
-                    context,
-                    MaterialPageRoute(builder: (_) => const ClientSelectorScreen()),
-                  );
-                  if (cliente != null) orderProvider.selectCliente(cliente);
-                },
-                onClearCart: () {
-                  cartProvider.clear();
-                  orderProvider.clearCurrentOrden();
-                },
-                onRemoveItem: cartProvider.removeItem,
-                onUpdateCantidad: cartProvider.updateCantidad,
-                onAplicaIvaChanged: cartProvider.setAplicaIva,
-                onSendToKitchen: _enviarACocina,
-                onPrintPreCuenta: _imprimirPreCuenta,
-                onCobrar: _cobrar,
+                onAbrir: () => setState(() {
+                  _catAbierta = false;
+                  _carritoAbierto = true;
+                }),
+              ),
+            ],
+              ),
+
+              // Velo: tocarlo cierra el panel abierto
+              if (hayPanel)
+                Positioned.fill(
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () => setState(() {
+                      _catAbierta = false;
+                      _carritoAbierto = false;
+                    }),
+                    child: const ColoredBox(color: Colors.black26),
+                  ),
+                ),
+
+              // Categorías: entra desde la izquierda
+              Positioned(
+                left: 0,
+                top: 0,
+                bottom: 0,
+                child: AnimatedSlide(
+                  offset: _catAbierta ? Offset.zero : const Offset(-1, 0),
+                  duration: const Duration(milliseconds: 250),
+                  curve: Curves.easeOutCubic,
+                  child: Material(elevation: 8, child: catPanel),
+                ),
+              ),
+
+              // Carrito: entra desde la derecha
+              Positioned(
+                right: 0,
+                top: 0,
+                bottom: 0,
+                child: AnimatedSlide(
+                  offset: _carritoAbierto ? Offset.zero : const Offset(1, 0),
+                  duration: const Duration(milliseconds: 250),
+                  curve: Curves.easeOutCubic,
+                  child: Material(elevation: 8, child: cartPanel),
+                ),
               ),
             ],
           );
