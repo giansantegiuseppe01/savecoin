@@ -88,7 +88,6 @@ class SyncService {
 
     try {
       final clientesBox = Hive.box<Cliente>('clientes');
-      final ordenesBox = Hive.box<Orden>('ordenes');
 
       final clientesPendientes = clientesBox.values.where((c) => c.isLocal).toList();
 
