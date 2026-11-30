@@ -78,24 +78,43 @@ class Turno extends Model
     {
         $this->estado = 'cerrado';
         $this->hora_cierre = now();
-        $this->total_ventas = $this->ordens()->where('estado', 'cerrada')->sinCredito()->sum('total');
+        $this->total_ventas = $this->totalVentasUsd();
         $this->numero_ordenes = $this->ordens()->where('estado', 'cerrada')->sinCredito()->count();
         $this->save();
     }
 
     /**
-     * Total de las ventas cerradas del turno en bolívares. Cada orden se convierte con
-     * su propia tasa de cambio (la vigente cuando se vendió); `total_ventas` queda en USD.
+     * Total del turno en USD: ventas cerradas (sin crédito) más los abonos a deudas a crédito
+     * cobrados durante el turno. Es el monto que debe estar en caja y en el libro contable.
+     */
+    public function totalVentasUsd(): float
+    {
+        $ventas = (float) $this->ordens()->where('estado', 'cerrada')->sinCredito()->sum('total');
+
+        return round($ventas + (float) AbonoCredito::where('turno_id', $this->id)->sum('monto'), 2);
+    }
+
+    /**
+     * Total del turno en bolívares: cada venta se convierte con su propia tasa (la vigente cuando se
+     * vendió) y cada abono con la tasa con la que se cobró. Incluye los abonos, igual que totalVentasUsd().
      */
     public function totalVentasBs(): float
     {
         $tasaActual = (float) Configuracion::getTasaCambio();
 
-        return round($this->ordens()->where('estado', 'cerrada')->sinCredito()->get()->sum(function ($orden) use ($tasaActual) {
+        $ventasBs = $this->ordens()->where('estado', 'cerrada')->sinCredito()->get()->sum(function ($orden) use ($tasaActual) {
             $tasa = (float) $orden->tasa_cambio > 0 ? (float) $orden->tasa_cambio : $tasaActual;
 
             return (float) $orden->total * $tasa;
-        }), 2);
+        });
+
+        $abonosBs = AbonoCredito::where('turno_id', $this->id)->get()->sum(function ($abono) use ($tasaActual) {
+            $tasa = (float) $abono->tasa_cambio > 0 ? (float) $abono->tasa_cambio : $tasaActual;
+
+            return (float) $abono->monto * $tasa;
+        });
+
+        return round($ventasBs + $abonosBs, 2);
     }
 
     /**
@@ -187,7 +206,7 @@ class Turno extends Model
             return;
         }
 
-        $this->total_ventas = $this->ordens()->where('estado', 'cerrada')->sinCredito()->sum('total');
+        $this->total_ventas = $this->totalVentasUsd();
         $this->numero_ordenes = $this->ordens()->where('estado', 'cerrada')->sinCredito()->count();
         $this->save();
 
