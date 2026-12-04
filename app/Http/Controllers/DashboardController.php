@@ -165,9 +165,13 @@ class DashboardController extends Controller
         $deudaTotalUsd = $creditoUsd;
 
         // Ventas de hoy separadas: al contado, a crédito (se cobran después) y cobros de deudas de hoy
-        $idsCredito = VentaCredito::whereIn('orden_id', $vendidasHoy->pluck('id'))->pluck('orden_id')->all();
-        $ventasCredito = $vendidasHoy->filter(fn ($o) => in_array($o->id, $idsCredito, true));
-        $ventasContado = $vendidasHoy->reject(fn ($o) => in_array($o->id, $idsCredito, true));
+        // PostgreSQL devuelve los IDs como texto: se convierten a número para comparar bien
+        $idsCredito = VentaCredito::whereIn('orden_id', $vendidasHoy->pluck('id'))
+            ->pluck('orden_id')
+            ->map(fn ($id) => (int) $id)
+            ->all();
+        $ventasCredito = $vendidasHoy->filter(fn ($o) => in_array((int) $o->id, $idsCredito, true));
+        $ventasContado = $vendidasHoy->reject(fn ($o) => in_array((int) $o->id, $idsCredito, true));
 
         $cobrosHoy = AbonoCredito::whereBetween('created_at', [now()->startOfDay(), now()->endOfDay()])->get();
         $cobrosHoyBs = $cobrosHoy->sum(fn ($a) => (float) $a->monto
