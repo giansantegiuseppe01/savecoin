@@ -15,11 +15,12 @@
         <div class="col-md-6 col-xl-3">
             <div class="card sc-metrica h-100">
                 <div class="card-body">
-                    <span class="sc-etiqueta"><i class="bi bi-cart-check me-1"></i>Ventas de hoy</span>
+                    <span class="sc-etiqueta"><i class="bi bi-cart-check me-1"></i>Ventas totales de hoy</span>
                     <div class="sc-cifra">${{ number_format($inicio['ventas_hoy_usd'], 2) }}</div>
                     <small class="text-muted d-block">Bs {{ number_format($inicio['ventas_hoy_bs'], 2) }} · {{ $inicio['ventas_hoy_count'] }} {{ $inicio['ventas_hoy_count'] === 1 ? 'venta' : 'ventas' }}</small>
-                    <small class="text-muted d-block">Contado ${{ number_format($inicio['ventas_contado_usd'], 2) }} · Crédito ${{ number_format($inicio['ventas_credito_usd'], 2) }}</small>
-                    <small class="text-muted d-block">Cobros de deudas hoy ${{ number_format($inicio['cobros_hoy_usd'], 2) }} (Bs {{ number_format($inicio['cobros_hoy_bs'], 2) }})</small>
+                    <small class="d-block mt-2"><strong>Ingreso neto:</strong> ${{ number_format($inicio['ingreso_neto_usd'], 2) }} (Bs {{ number_format($inicio['ingreso_neto_bs'], 2) }})</small>
+                    <small class="text-muted d-block">Por cobrar (crédito): ${{ number_format($inicio['ventas_credito_usd'], 2) }}</small>
+                    <small class="text-muted d-block">Cobros de deudas hoy: ${{ number_format($inicio['cobros_hoy_usd'], 2) }}</small>
                 </div>
             </div>
         </div>

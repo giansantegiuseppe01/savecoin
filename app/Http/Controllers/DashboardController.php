@@ -184,6 +184,9 @@ class DashboardController extends Controller
             'ventas_credito_usd' => round((float) $ventasCredito->sum('total'), 2),
             'cobros_hoy_usd' => round((float) $cobrosHoy->sum('monto'), 2),
             'cobros_hoy_bs' => round((float) $cobrosHoyBs, 2),
+            // Ingreso neto: dinero que realmente entró hoy (ventas de contado + cobros de deudas)
+            'ingreso_neto_usd' => round((float) $ventasContado->sum('total') + (float) $cobrosHoy->sum('monto'), 2),
+            'ingreso_neto_bs' => round((float) $ventasContado->sum($bsDe) + (float) $cobrosHoyBs, 2),
             'tickets_abiertos_count' => $abiertas->count(),
             'tickets_abiertos_usd' => $ticketsAbiertosUsd,
             'credito_usd' => $creditoUsd,
