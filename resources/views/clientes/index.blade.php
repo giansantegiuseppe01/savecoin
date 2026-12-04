@@ -75,6 +75,9 @@
                     <a href="{{ route('clientes.estadisticas') }}" class="btn btn-info ms-2">
                         <i class="bi bi-graph-up me-1"></i>Estadísticas
                     </a>
+                    <a href="{{ route('clientes.abonos.historial') }}" class="btn btn-outline-secondary ms-2">
+                        <i class="bi bi-clock-history me-1"></i>Historial de abonos
+                    </a>
                 </div>
             </div>
             <div class="card-body">

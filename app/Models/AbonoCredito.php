@@ -22,4 +22,14 @@ class AbonoCredito extends Model
     {
         return $this->belongsTo(VentaCredito::class, 'venta_credito_id');
     }
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    public function turno(): BelongsTo
+    {
+        return $this->belongsTo(Turno::class);
+    }
 }

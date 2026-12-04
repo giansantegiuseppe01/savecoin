@@ -145,6 +145,41 @@ class ClienteController extends Controller
         return view('clientes.index', compact('clientes', 'totalPagado', 'totalPorCobrar', 'clientesQueDeben', 'ticketsAbiertos'));
     }
 
+    /**
+     * Historial de abonos a deudas a crédito: quién cobró, cuándo, cómo y con qué referencia.
+     */
+    public function historialAbonos(Request $request)
+    {
+        $query = AbonoCredito::query()
+            ->with(['ventaCredito.cliente', 'ventaCredito.orden', 'user', 'turno'])
+            ->when($request->filled('buscar'), function ($q) use ($request) {
+                $buscar = $request->buscar;
+                $q->whereHas('ventaCredito.cliente', fn ($c) => $c->where(fn ($w) => $w
+                    ->where('nombre', 'like', "%{$buscar}%")
+                    ->orWhere('apellido', 'like', "%{$buscar}%")
+                    ->orWhere('cedula', 'like', "%{$buscar}%")));
+            })
+            ->when($request->filled('desde'), fn ($q) => $q->whereDate('created_at', '>=', $request->desde))
+            ->when($request->filled('hasta'), fn ($q) => $q->whereDate('created_at', '<=', $request->hasta))
+            ->when($request->filled('forma_pago'), fn ($q) => $q->where('forma_pago', $request->forma_pago))
+            ->when($request->filled('referencia'), fn ($q) => $q->where('referencia', 'like', '%'.$request->referencia.'%'));
+
+        // Totales de todos los abonos que cumplen el filtro (no solo de la página que se ve)
+        $totales = (clone $query)->toBase()->reorder()
+            ->selectRaw('COALESCE(SUM(monto), 0) AS usd, COALESCE(SUM(monto * tasa_cambio), 0) AS bs')
+            ->first();
+
+        $abonos = $query->orderByDesc('created_at')->paginate(20)->withQueryString();
+        $formasPago = \App\Models\FormaPago::orderBy('orden')->orderBy('id')->get();
+
+        return view('clientes.abonos', [
+            'abonos' => $abonos,
+            'totalUsd' => (float) $totales->usd,
+            'totalBs' => (float) $totales->bs,
+            'formasPago' => $formasPago,
+        ]);
+    }
+
     public function store(Request $request)
     {
         try {

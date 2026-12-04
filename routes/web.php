@@ -94,6 +94,7 @@ Route::middleware(['auth', 'admin'])->group(function () {
         Route::put('/{id}', [ClienteController::class, 'update'])->name('update');
         Route::delete('/{id}', [ClienteController::class, 'destroy'])->name('destroy');
         Route::get('/estadisticas', [ClienteController::class, 'estadisticas'])->name('estadisticas');
+        Route::get('/abonos', [ClienteController::class, 'historialAbonos'])->name('abonos.historial');
     });
 
     // Inventory routes
