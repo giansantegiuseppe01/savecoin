@@ -1,28 +1,30 @@
 /* =========================================================
-   SaveCoin POS — tema visual
-   Tokens, menú lateral, tarjetas, tablas, formularios y
-   retroalimentación al tocar/pasar el cursor.
+   SaveCoin POS — tema visual "CRM minimalista y orgánico"
+   Fondo cálido, tarjetas aireadas, menú lateral claro con
+   secciones, tablas limpias y formularios redondeados.
    ========================================================= */
 
 :root {
-    --sc-bg: #f1f5f9;
+    --sc-bg: #f6f5f1;
     --sc-surface: #ffffff;
-    --sc-ink: #0f172a;
-    --sc-muted: #64748b;
-    --sc-line: #e2e8f0;
-    --sc-primary: #4f46e5;
-    --sc-primary-hover: #4338ca;
-    --sc-primary-rgb: 79, 70, 229;
-    --sc-accent: #f59e0b;
-    --sc-side-top: #1e293b;
-    --sc-side-bottom: #0f172a;
-    --sc-radius: 14px;
-    --sc-shadow: 0 1px 2px rgba(15, 23, 42, 0.06), 0 4px 16px rgba(15, 23, 42, 0.06);
-    --sc-shadow-hover: 0 2px 4px rgba(15, 23, 42, 0.08), 0 10px 28px rgba(15, 23, 42, 0.10);
+    --sc-ink: #1c2420;
+    --sc-ink-2: #3b4640;
+    --sc-muted: #7a837e;
+    --sc-line: #e8e6df;
+    --sc-hover: #f4f3ef;
+    --sc-primary: #2f6f5e;
+    --sc-primary-hover: #275c4e;
+    --sc-primary-rgb: 47, 111, 94;
+    --sc-primary-soft: #e4eee9;
+    --sc-accent: #d9975b;
+    --sc-radius: 20px;
+    --sc-radius-sm: 12px;
+    --sc-shadow: 0 1px 2px rgba(28, 36, 32, 0.04), 0 8px 24px rgba(28, 36, 32, 0.04);
+    --sc-shadow-hover: 0 2px 4px rgba(28, 36, 32, 0.05), 0 12px 32px rgba(28, 36, 32, 0.07);
     /* Curvas de movimiento: salida rápida, sensación de respuesta inmediata */
     --sc-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
     --sc-ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
-    --sidebar-w: 260px;
+    --sidebar-w: 248px;
 }
 
 html, body {
@@ -31,14 +33,21 @@ html, body {
 
 body {
     background-color: var(--sc-bg);
+    /* Manchas suaves de color: dan un aire orgánico sin distraer */
+    background-image:
+        radial-gradient(900px 520px at 100% -8%, rgba(47, 111, 94, 0.08), transparent 62%),
+        radial-gradient(760px 480px at -6% 108%, rgba(217, 151, 91, 0.09), transparent 60%);
+    background-attachment: fixed;
     color: var(--sc-ink);
     font-family: 'Instrument Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    font-size: 0.95rem;
     -webkit-font-smoothing: antialiased;
 }
 
 h1, h2, h3, h4, h5, .h1, .h2, .h3, .h4, .h5 {
     font-weight: 700;
-    letter-spacing: -0.01em;
+    letter-spacing: -0.02em;
+    color: var(--sc-ink);
 }
 
 /* ---------- Menú lateral ---------- */
@@ -49,100 +58,156 @@ h1, h2, h3, h4, h5, .h1, .h2, .h3, .h4, .h5 {
     width: var(--sidebar-w);
     height: 100vh;
     height: 100dvh;
-    background: linear-gradient(180deg, var(--sc-side-top) 0%, var(--sc-side-bottom) 100%);
-    padding: 20px 0 24px;
+    background: var(--sc-surface);
+    border-right: 1px solid var(--sc-line);
+    padding: 22px 14px 18px;
     overflow-y: auto;
-    box-shadow: 4px 0 24px rgba(15, 23, 42, 0.12);
     z-index: 1000;
     display: flex;
     flex-direction: column;
 }
 
 .sidebar .brand {
-    color: #fff;
-    font-size: 1.35rem;
-    font-weight: 800;
-    padding: 6px 20px 18px;
-    margin: 0 0 14px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    color: var(--sc-ink);
+    font-size: 1.1rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    padding: 4px 10px 18px;
     display: flex;
     align-items: center;
     gap: 10px;
 }
+/* Marca orgánica: una gota redondeada en color primario */
 .sidebar .brand i {
-    color: var(--sc-accent);
-    font-size: 1.5rem;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 14px 14px 14px 4px;
+    background: var(--sc-primary);
+    color: #fff;
+    font-size: 1.05rem;
 }
 
 .sidebar .user-info {
-    padding: 12px 14px;
-    background: rgba(255, 255, 255, 0.06);
-    margin: 0 14px 14px;
-    border-radius: 12px;
-    color: #fff;
-    border: 1px solid rgba(255, 255, 255, 0.06);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px;
+    margin: 0 0 14px;
+    background: var(--sc-bg);
+    border-radius: var(--sc-radius-sm);
+    color: var(--sc-ink);
+}
+.sidebar .user-info .bi-person-circle {
+    display: none;
+}
+.sidebar .user-info .sc-avatar {
+    flex: 0 0 34px;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: var(--sc-primary-soft);
+    color: var(--sc-primary);
+    font-weight: 700;
+    font-size: 0.9rem;
+}
+.sidebar .user-info .sc-usuario {
+    min-width: 0;
+    line-height: 1.25;
+}
+.sidebar .user-info strong {
+    display: block;
+    font-size: 0.9rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 .sidebar .user-info small {
-    color: rgba(255, 255, 255, 0.55);
+    color: var(--sc-muted);
+    font-size: 0.78rem;
     word-break: break-all;
 }
 
+.sidebar .sc-seccion {
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--sc-muted);
+    padding: 16px 12px 6px;
+}
+
 .sidebar .nav {
-    padding: 0 10px;
     gap: 2px;
 }
 .sidebar .nav-link {
     position: relative;
-    color: rgba(255, 255, 255, 0.72);
-    padding: 11px 14px;
-    border-radius: 10px;
+    color: var(--sc-ink-2);
+    padding: 9px 12px;
+    border-radius: 12px;
     margin: 0;
+    font-size: 0.92rem;
     font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 10px;
     transition: background-color 180ms var(--sc-ease-out), color 180ms var(--sc-ease-out);
 }
 .sidebar .nav-link i {
-    margin-right: 10px;
-    font-size: 1.1rem;
-    opacity: 0.9;
+    width: 18px;
+    text-align: center;
+    font-size: 1rem;
+    color: var(--sc-muted);
+    transition: color 180ms var(--sc-ease-out);
 }
 .sidebar .nav-link:hover {
-    color: #fff;
-    background: rgba(255, 255, 255, 0.08);
+    color: var(--sc-ink);
+    background: var(--sc-hover);
 }
 .sidebar .nav-link.active {
-    color: #fff;
-    background: rgba(79, 70, 229, 0.28);
+    color: var(--sc-primary);
+    background: var(--sc-primary-soft);
     font-weight: 600;
 }
-/* Indicador lateral del módulo activo */
+.sidebar .nav-link.active i {
+    color: var(--sc-primary);
+}
 .sidebar .nav-link.active::before {
-    content: '';
-    position: absolute;
-    left: -10px;
-    top: 9px;
-    bottom: 9px;
-    width: 4px;
-    border-radius: 0 4px 4px 0;
-    background: var(--sc-accent);
+    display: none;
 }
 .sidebar .nav-link:active {
     transform: scale(0.98);
 }
 .sidebar .nav-link:focus-visible,
 .sidebar .btn:focus-visible {
-    outline: 2px solid var(--sc-accent);
+    outline: 2px solid var(--sc-primary);
     outline-offset: 2px;
 }
 
-.sidebar hr.border-light {
-    opacity: 0.12;
-    margin: 10px 14px;
+.sidebar .sc-pie {
+    margin-top: auto;
+    padding-top: 14px;
+}
+.sidebar .sc-pie .btn {
+    border-color: var(--sc-line);
+    color: var(--sc-ink-2);
+    background: var(--sc-surface);
+    font-weight: 500;
+}
+.sidebar .sc-pie .btn:hover {
+    background: var(--sc-hover);
+    color: var(--sc-ink);
+    border-color: #d8d5cc;
 }
 
 /* ---------- Contenido ---------- */
 .main-content {
     margin-left: var(--sidebar-w);
-    padding: 24px 28px;
+    padding: 32px 40px 48px;
+    max-width: 1500px;
     /* "backwards" (no "both"): al terminar la animación deja de aplicarse. Con "both" el
        contenedor se queda como capa de apilamiento y tapa los modales bajo el fondo oscuro. */
     animation: sc-enter 320ms var(--sc-ease-out) backwards;
@@ -173,7 +238,7 @@ h1, h2, h3, h4, h5, .h1, .h2, .h3, .h4, .h5 {
 
 /* ---------- Tarjetas ---------- */
 .card {
-    border: 1px solid rgba(15, 23, 42, 0.04);
+    border: 1px solid var(--sc-line);
     border-radius: var(--sc-radius);
     background: var(--sc-surface);
     box-shadow: var(--sc-shadow);
@@ -182,61 +247,72 @@ h1, h2, h3, h4, h5, .h1, .h2, .h3, .h4, .h5 {
 .card-header {
     background: transparent;
     border-bottom: 1px solid var(--sc-line);
-    padding: 14px 18px;
+    padding: 18px 22px;
     font-weight: 600;
+    color: var(--sc-ink);
     border-radius: var(--sc-radius) var(--sc-radius) 0 0 !important;
 }
 .card-body {
-    padding: 18px;
+    padding: 20px 22px;
 }
 /* Solo las tarjetas que son enlaces se elevan al pasar el cursor */
 a.card:hover {
     box-shadow: var(--sc-shadow-hover);
 }
 
-.kpi-card {
-    padding: 20px;
-    color: #fff;
+/* Tarjetas de indicador: sin fondo de color, con un icono suave */
+.kpi-card,
+.kpi-card[class*="bg-"] {
+    padding: 22px;
     position: relative;
     overflow: hidden;
-    border: none;
-}
-.kpi-card::before {
-    content: '';
-    position: absolute;
-    top: -40%;
-    right: -30%;
-    width: 180px;
-    height: 180px;
-    border-radius: 50%;
-    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid var(--sc-line);
+    background-color: var(--sc-surface) !important;
+    color: var(--sc-ink) !important;
 }
 .kpi-card .kpi-value {
-    font-size: 2rem;
-    font-weight: 800;
-    margin: 8px 0;
+    font-size: 1.9rem;
+    font-weight: 700;
+    margin: 10px 0 4px;
     letter-spacing: -0.02em;
+    color: var(--sc-ink);
 }
 .kpi-card .kpi-icon {
-    font-size: 2.4rem;
-    opacity: 0.3;
     position: absolute;
-    top: 16px;
-    right: 16px;
+    top: 20px;
+    right: 20px;
+    width: 42px;
+    height: 42px;
+    display: grid;
+    place-items: center;
+    border-radius: 14px;
+    font-size: 1.1rem;
+    opacity: 1;
+    background: var(--sc-primary-soft);
+    color: var(--sc-primary);
+}
+.kpi-card.bg-success .kpi-icon { background: #e6f2ea; color: #2e7d4f; }
+.kpi-card.bg-danger .kpi-icon { background: #fbe9e6; color: #b5483a; }
+.kpi-card.bg-warning .kpi-icon { background: #fbf0e1; color: #b87a2c; }
+.kpi-card.bg-info .kpi-icon { background: #e4f0f5; color: #2f7190; }
+.kpi-card .small,
+.kpi-card .text-white-50 {
+    color: var(--sc-muted) !important;
 }
 
 /* ---------- Tablas ---------- */
 .table {
     --bs-table-bg: transparent;
-    font-size: 0.95rem;
+    --bs-table-color: var(--sc-ink-2);
+    font-size: 0.92rem;
 }
 .table thead th {
-    background: #f8fafc;
+    background: transparent;
     color: var(--sc-muted);
     text-transform: uppercase;
-    font-size: 0.75rem;
+    font-size: 0.7rem;
     font-weight: 700;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.07em;
     border-bottom: 1px solid var(--sc-line);
     white-space: nowrap;
 }
@@ -244,18 +320,21 @@ a.card:hover {
     transition: background-color 150ms ease;
 }
 .table tbody tr:hover {
-    background-color: #f8fafc;
+    background-color: var(--sc-hover);
 }
 .table > :not(caption) > * > * {
-    padding: 0.75rem 0.9rem;
+    padding: 0.85rem 1rem;
     border-bottom-color: var(--sc-line);
+}
+.table > :not(:first-child) {
+    border-top: none;
 }
 
 /* ---------- Botones ---------- */
 .btn {
-    border-radius: 10px;
+    border-radius: var(--sc-radius-sm);
     font-weight: 600;
-    transition: transform 150ms var(--sc-ease-out), background-color 180ms ease, box-shadow 180ms ease, color 180ms ease;
+    transition: transform 150ms var(--sc-ease-out), background-color 180ms ease, box-shadow 180ms ease, color 180ms ease, border-color 180ms ease;
     touch-action: manipulation;
 }
 .btn:active:not(:disabled) {
@@ -263,7 +342,7 @@ a.card:hover {
 }
 .btn:disabled,
 .btn.disabled {
-    opacity: 0.55;
+    opacity: 0.5;
 }
 .btn-primary {
     --bs-btn-bg: var(--sc-primary);
@@ -275,14 +354,17 @@ a.card:hover {
     --bs-btn-disabled-bg: var(--sc-primary);
     --bs-btn-disabled-border-color: var(--sc-primary);
     --bs-btn-focus-shadow-rgb: var(--sc-primary-rgb);
-    box-shadow: 0 2px 8px rgba(var(--sc-primary-rgb), 0.25);
 }
-.btn-primary:hover {
-    box-shadow: 0 4px 14px rgba(var(--sc-primary-rgb), 0.35);
+.btn-outline-secondary {
+    --bs-btn-color: var(--sc-ink-2);
+    --bs-btn-border-color: #d8d5cc;
+    --bs-btn-hover-bg: var(--sc-hover);
+    --bs-btn-hover-color: var(--sc-ink);
+    --bs-btn-hover-border-color: #cfccc2;
 }
 .btn-action {
     padding: 6px 10px;
-    border-radius: 8px;
+    border-radius: 10px;
     transition: transform 150ms var(--sc-ease-out), background-color 180ms ease;
 }
 .btn-action:hover {
@@ -295,32 +377,49 @@ a.card:hover {
 /* ---------- Formularios ---------- */
 .form-control,
 .form-select {
-    border-radius: 10px;
-    border-color: #cbd5e1;
+    border-radius: var(--sc-radius-sm);
+    border-color: #d8d5cc;
+    background-color: var(--sc-surface);
     transition: border-color 160ms ease, box-shadow 160ms ease;
 }
 .form-control:focus,
 .form-select:focus {
     border-color: var(--sc-primary);
-    box-shadow: 0 0 0 4px rgba(var(--sc-primary-rgb), 0.15);
+    box-shadow: 0 0 0 4px rgba(var(--sc-primary-rgb), 0.12);
 }
 .form-label {
     font-weight: 600;
-    font-size: 0.9rem;
-    color: #334155;
+    font-size: 0.85rem;
+    color: var(--sc-ink-2);
+    margin-bottom: 0.4rem;
 }
 
 /* ---------- Ventanas emergentes ---------- */
 .modal-content {
-    border: none;
-    border-radius: 18px;
-    box-shadow: 0 24px 60px rgba(15, 23, 42, 0.25);
+    border: 1px solid var(--sc-line);
+    border-radius: 24px;
+    box-shadow: 0 24px 60px rgba(28, 36, 32, 0.18);
 }
 .modal-header {
     border-bottom: 1px solid var(--sc-line);
+    padding: 18px 22px;
+}
+.modal-header .modal-title {
+    font-weight: 700;
+}
+/* Cabeceras de color de los modales: más suaves */
+.modal-header.bg-primary,
+.modal-header.bg-success,
+.modal-header.bg-danger,
+.modal-header.bg-warning {
+    border-bottom: none;
+}
+.modal-body {
+    padding: 20px 22px;
 }
 .modal-footer {
     border-top: 1px solid var(--sc-line);
+    padding: 14px 22px;
 }
 .modal.fade .modal-dialog {
     transition: transform 280ms var(--sc-ease-drawer), opacity 200ms ease;
@@ -330,11 +429,12 @@ a.card:hover {
 .badge {
     border-radius: 999px;
     font-weight: 600;
-    padding: 0.4em 0.7em;
+    padding: 0.4em 0.75em;
+    font-size: 0.75rem;
 }
 .alert {
     border: none;
-    border-radius: 12px;
+    border-radius: var(--sc-radius-sm);
 }
 
 /* ---------- Barra superior (móvil y tableta) ---------- */
@@ -342,7 +442,7 @@ a.card:hover {
 .sidebar-overlay {
     position: fixed;
     inset: 0;
-    background: rgba(15, 23, 42, 0.5);
+    background: rgba(28, 36, 32, 0.35);
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
@@ -357,8 +457,8 @@ a.card:hover {
 
 /* Portátiles y tabletas horizontales */
 @media (min-width: 992px) and (max-width: 1199.98px) {
-    :root { --sidebar-w: 230px; }
-    .main-content { padding: 18px; }
+    :root { --sidebar-w: 224px; }
+    .main-content { padding: 24px 26px 40px; }
     .kpi-card .kpi-value { font-size: 1.6rem; }
 }
 
@@ -371,15 +471,16 @@ a.card:hover {
         position: sticky;
         top: 0;
         z-index: 1020;
-        background: var(--sc-side-top);
-        color: #fff;
-        padding: 10px 14px;
-        border-radius: 14px;
-        box-shadow: 0 4px 14px rgba(15, 23, 42, 0.18);
+        background: var(--sc-surface);
+        color: var(--sc-ink);
+        padding: 8px 12px;
+        border: 1px solid var(--sc-line);
+        border-radius: var(--sc-radius-sm);
+        box-shadow: var(--sc-shadow);
     }
     .topbar .btn {
-        color: #fff;
-        border-color: rgba(255, 255, 255, 0.35);
+        color: var(--sc-ink);
+        border-color: var(--sc-line);
         min-width: 44px;
         min-height: 44px;
     }
@@ -389,9 +490,10 @@ a.card:hover {
         width: 280px;
         max-width: 85vw;
         z-index: 1050;
+        box-shadow: 0 20px 50px rgba(28, 36, 32, 0.15);
     }
     .sidebar.show { transform: translateX(0); }
-    .main-content { margin-left: 0; padding: 12px; }
+    .main-content { margin-left: 0; padding: 14px; }
     .kpi-card .kpi-value { font-size: 1.5rem; }
     h1, .h1 { font-size: 1.6rem; }
     h2, .h2 { font-size: 1.4rem; }
@@ -401,13 +503,14 @@ a.card:hover {
 }
 
 @media (max-width: 575.98px) {
-    .main-content { padding: 8px; }
+    .main-content { padding: 10px; }
+    .card-body { padding: 16px; }
     .btn-group, .d-flex.gap-2 { flex-wrap: wrap; }
 }
 
 /* Dispositivos táctiles: botones y enlaces con área de toque cómoda */
 @media (pointer: coarse) {
-    .sidebar .nav-link { padding: 13px 14px; }
+    .sidebar .nav-link { padding: 12px; }
     .btn { min-height: 44px; }
     .btn-sm { min-height: 38px; }
     .form-control, .form-select { min-height: 44px; font-size: 16px; }

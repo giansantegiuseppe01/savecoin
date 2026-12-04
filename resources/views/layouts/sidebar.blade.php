@@ -29,30 +29,38 @@
     @stack('styles')
 </head>
 <body>
-    <!-- Sidebar Derecho -->
+    <!-- Menú lateral -->
     <nav class="sidebar" id="sidebar">
         <div class="brand">
-            <i class="bi bi-cash-coin"></i> SaveCoin POS
+            <i class="bi bi-cash-coin"></i> SaveCoin
         </div>
-        
+
         <div class="user-info">
-            <i class="bi bi-person-circle me-2"></i>
-            <strong>{{ Auth::check() ? Auth::user()->name : 'Usuario' }}</strong>
-            <br>
-            <small>{{ Auth::check() ? Auth::user()->email : '' }}</small>
+            <span class="sc-avatar">{{ Auth::check() ? mb_strtoupper(mb_substr(Auth::user()->name, 0, 1)) : 'U' }}</span>
+            <div class="sc-usuario">
+                <strong>{{ Auth::check() ? Auth::user()->name : 'Usuario' }}</strong>
+                <small>{{ Auth::check() ? Auth::user()->email : '' }}</small>
+            </div>
         </div>
-        
+
         <ul class="nav flex-column">
+            <li class="sc-seccion">Principal</li>
             <li class="nav-item">
-                <a class="nav-link {{ request()->routeIs('dashboard.*') ? 'active' : '' }}" 
+                <a class="nav-link {{ request()->routeIs('dashboard.*') ? 'active' : '' }}"
                    href="{{ route('dashboard.index') }}">
-                    <i class="bi bi-speedometer2"></i> Dashboard
+                    <i class="bi bi-grid-1x2"></i> Dashboard
                 </a>
             </li>
             <li class="nav-item">
-                <a class="nav-link {{ request()->routeIs('recibos.*') ? 'active' : '' }}" 
+                <a class="nav-link {{ request()->routeIs('recibos.*') ? 'active' : '' }}"
                    href="{{ route('recibos.index') }}">
                     <i class="bi bi-receipt"></i> Recibos
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link {{ request()->routeIs('clientes.*') ? 'active' : '' }}"
+                   href="{{ route('clientes.index') }}">
+                    <i class="bi bi-people"></i> Clientes
                 </a>
             </li>
             <li class="nav-item">
@@ -61,30 +69,28 @@
                     <i class="bi bi-bar-chart-line"></i> Ventas por producto
                 </a>
             </li>
+
+            <li class="sc-seccion">Catálogo y stock</li>
             <li class="nav-item">
-                <a class="nav-link {{ request()->routeIs('inventario.*') ? 'active' : '' }}" 
-                   href="{{ route('inventario.index') }}">
-                    <i class="bi bi-box-seam"></i> Inventario
-                </a>
-            </li>
-            <li class="nav-item">
-                <a class="nav-link {{ request()->routeIs('productos.*') ? 'active' : '' }}" 
+                <a class="nav-link {{ request()->routeIs('productos.*') ? 'active' : '' }}"
                    href="{{ route('productos.index') }}">
                     <i class="bi bi-basket"></i> Productos
                 </a>
             </li>
             <li class="nav-item">
-                <a class="nav-link {{ request()->routeIs('clientes.*') ? 'active' : '' }}" 
-                   href="{{ route('clientes.index') }}">
-                    <i class="bi bi-people"></i> Clientes
+                <a class="nav-link {{ request()->routeIs('inventario.*') && ! request()->routeIs('inventario.bitacora') ? 'active' : '' }}"
+                   href="{{ route('inventario.index') }}">
+                    <i class="bi bi-box-seam"></i> Inventario
                 </a>
             </li>
             <li class="nav-item">
-                <a class="nav-link {{ request()->routeIs('usuarios.*') ? 'active' : '' }}" 
-                   href="{{ route('usuarios.index') }}">
-                    <i class="bi bi-person-gear"></i> Usuarios
+                <a class="nav-link {{ request()->routeIs('inventario.bitacora') ? 'active' : '' }}"
+                   href="{{ route('inventario.bitacora') }}">
+                    <i class="bi bi-journal-text"></i> Bitácora
                 </a>
             </li>
+
+            <li class="sc-seccion">Finanzas</li>
             <li class="nav-item">
                 <a class="nav-link {{ request()->routeIs('libro-contable.*') ? 'active' : '' }}"
                    href="{{ route('libro-contable.index') }}">
@@ -94,30 +100,29 @@
             <li class="nav-item">
                 <a class="nav-link {{ request()->routeIs('cuentas-por-pagar.*') ? 'active' : '' }}"
                    href="{{ route('cuentas-por-pagar.index') }}">
-                    <i class="bi bi-receipt"></i> Cuentas por Pagar
+                    <i class="bi bi-wallet2"></i> Cuentas por Pagar
+                </a>
+            </li>
+
+            <li class="sc-seccion">Administración</li>
+            <li class="nav-item">
+                <a class="nav-link {{ request()->routeIs('usuarios.*') ? 'active' : '' }}"
+                   href="{{ route('usuarios.index') }}">
+                    <i class="bi bi-person-gear"></i> Usuarios
                 </a>
             </li>
             <li class="nav-item">
-                <a class="nav-link {{ request()->routeIs('inventario.bitacora') ? 'active' : '' }}"
-                   href="{{ route('inventario.bitacora') }}">
-                    <i class="bi bi-journal-text"></i> Bitácora
-                </a>
-            </li>
-            <li class="nav-item mt-3">
-                <hr class="border-light">
-            </li>
-            <li class="nav-item">
-                <a class="nav-link {{ request()->routeIs('configuracion.*') ? 'active' : '' }}" 
+                <a class="nav-link {{ request()->routeIs('configuracion.*') ? 'active' : '' }}"
                    href="{{ route('configuracion.index') }}">
                     <i class="bi bi-gear"></i> Configuración
                 </a>
             </li>
         </ul>
-        
-        <div class="mt-4 px-3">
+
+        <div class="sc-pie">
             <form action="{{ route('logout') }}" method="POST">
                 @csrf
-                <button type="submit" class="btn btn-outline-light w-100">
+                <button type="submit" class="btn btn-outline-secondary w-100">
                     <i class="bi bi-box-arrow-right me-2"></i>Cerrar Sesión
                 </button>
             </form>
