@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AbonoCredito;
 use App\Models\Cliente;
 use App\Models\Configuracion;
 use App\Models\Orden;
+use App\Models\VentaCredito;
 use App\Services\ReciboPdfService;
 use App\Services\StockAlertService;
 use Carbon\Carbon;
@@ -163,12 +165,25 @@ class DashboardController extends Controller
         $creditoUsd = round((float) $deudores->sum('credito'), 2);
         $deudaTotalUsd = round($ticketsAbiertosUsd + $creditoUsd, 2);
 
+        // Ventas de hoy separadas: al contado, a crédito (se cobran después) y cobros de deudas de hoy
+        $idsCredito = VentaCredito::whereIn('orden_id', $vendidasHoy->pluck('id'))->pluck('orden_id')->all();
+        $ventasCredito = $vendidasHoy->filter(fn ($o) => in_array($o->id, $idsCredito, true));
+        $ventasContado = $vendidasHoy->reject(fn ($o) => in_array($o->id, $idsCredito, true));
+
+        $cobrosHoy = AbonoCredito::whereBetween('created_at', [now()->startOfDay(), now()->endOfDay()])->get();
+        $cobrosHoyBs = $cobrosHoy->sum(fn ($a) => (float) $a->monto
+            * ((float) $a->tasa_cambio > 0 ? (float) $a->tasa_cambio : $tasaCambio));
+
         return [
             'saludo' => $saludo,
             'nombre' => $nombre,
             'ventas_hoy_count' => $vendidasHoy->count(),
             'ventas_hoy_usd' => round((float) $vendidasHoy->sum('total'), 2),
             'ventas_hoy_bs' => round((float) $vendidasHoy->sum($bsDe), 2),
+            'ventas_contado_usd' => round((float) $ventasContado->sum('total'), 2),
+            'ventas_credito_usd' => round((float) $ventasCredito->sum('total'), 2),
+            'cobros_hoy_usd' => round((float) $cobrosHoy->sum('monto'), 2),
+            'cobros_hoy_bs' => round((float) $cobrosHoyBs, 2),
             'tickets_abiertos_count' => $abiertas->count(),
             'tickets_abiertos_usd' => $ticketsAbiertosUsd,
             'credito_usd' => $creditoUsd,
