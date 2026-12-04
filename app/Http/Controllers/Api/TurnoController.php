@@ -105,6 +105,19 @@ class TurnoController extends Controller
 
             Log::info('Turno encontrado', ['turno_id' => $turno->id]);
 
+            // No se cierra el turno con tickets abiertos: hay que cobrarlos o anularlos antes
+            $abiertos = \App\Models\Orden::where('turno_id', $turno->id)
+                ->where('tipo', 'venta')
+                ->where('estado', 'abierta')
+                ->count();
+            if ($abiertos > 0) {
+                DB::rollBack();
+
+                return response()->json([
+                    'message' => "No puedes cerrar el turno: hay {$abiertos} ticket(s) abierto(s). Cóbralos o anúlalos primero.",
+                ], 422);
+            }
+
             // Cerrar turno y calcular totales
             $turno->cerrar();
 

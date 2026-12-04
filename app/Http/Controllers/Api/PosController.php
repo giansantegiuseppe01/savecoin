@@ -143,7 +143,7 @@ class PosController extends Controller
                 'costo_insumos' => $costoInsumosTotal,
                 'beneficio_bruto' => $beneficioBruto,
                 'estado' => $estado,
-                'metodo_pago' => $esCredito ? null : ($validated['metodo_pago'] ?? null), // El crédito se guarda en ventas_credito
+                'metodo_pago' => $validated['metodo_pago'] ?? null, // Crédito: la deuda se guarda en ventas_credito
                 'turno' => null, // No usar este campo, usar turno_id
                 'fecha_hora' => now(),
                 'notas' => $validated['notas'] ?? null,
@@ -333,7 +333,7 @@ class PosController extends Controller
                 ]);
             }
             if (isset($validated['metodo_pago'])) {
-                $orden->metodo_pago = $esCredito ? null : $validated['metodo_pago'];
+                $orden->metodo_pago = $validated['metodo_pago'];
             }
             if (array_key_exists('referencia_pago', $validated)) {
                 $orden->referencia_pago = $validated['referencia_pago'];

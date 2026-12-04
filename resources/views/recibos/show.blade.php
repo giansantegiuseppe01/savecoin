@@ -70,7 +70,7 @@
                             </tr>
                             <tr>
                                 <th>Método de Pago:</th>
-                                <td>{{ ucfirst($orden->metodo_pago) ?? 'N/A' }}</td>
+                                <td>{{ $orden->metodo_pago === 'credito' ? 'Crédito (por pagar)' : (ucfirst((string) $orden->metodo_pago) ?: 'N/A') }}</td>
                             </tr>
                             @if($orden->referencia_pago)
                             <tr>

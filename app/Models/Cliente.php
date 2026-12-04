@@ -64,12 +64,10 @@ class Cliente extends Model
         return (float) ($this->attributes['credito_pendiente'] ?? $this->ventasCredito()->pendientes()->sum('saldo'));
     }
 
-    /** Lo que debe: tickets abiertos + saldo de ventas a crédito. */
+    /** Lo que debe: solo el saldo de sus ventas a crédito. Los tickets abiertos no son deuda. */
     public function getDeudaAttribute(): float
     {
-        $abiertos = (float) ($this->attributes['deuda_sum'] ?? $this->ticketsAbiertos()->sum('total'));
-
-        return $abiertos + $this->getCreditoPendienteAttribute();
+        return $this->getCreditoPendienteAttribute();
     }
 
     public function getTicketsAbiertosCountAttribute(): int

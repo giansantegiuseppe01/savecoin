@@ -147,23 +147,22 @@ class DashboardController extends Controller
         $abiertas = Orden::where('tipo', 'venta')->where('estado', 'abierta')->get();
         $ticketsAbiertosUsd = round((float) $abiertas->sum('total'), 2);
 
+        // Deudores: solo las ventas a crédito pendientes (los tickets abiertos no son deuda)
         $deudores = Cliente::query()
-            ->withSum(['ordens as tickets_abiertos' => fn ($q) => $q->where('tipo', 'venta')->where('estado', 'abierta')], 'total')
             ->withSum(['ventasCredito as credito_pendiente' => fn ($q) => $q->pendientes()], 'saldo')
             ->get()
             ->map(fn ($c) => (object) [
                 'id' => $c->id,
                 'nombre' => trim($c->nombre.' '.$c->apellido),
-                'tickets' => round((float) $c->tickets_abiertos, 2),
                 'credito' => round((float) $c->credito_pendiente, 2),
-                'deuda' => round((float) $c->tickets_abiertos + (float) $c->credito_pendiente, 2),
+                'deuda' => round((float) $c->credito_pendiente, 2),
             ])
             ->filter(fn ($c) => $c->deuda > 0)
             ->sortByDesc('deuda')
             ->values();
 
         $creditoUsd = round((float) $deudores->sum('credito'), 2);
-        $deudaTotalUsd = round($ticketsAbiertosUsd + $creditoUsd, 2);
+        $deudaTotalUsd = $creditoUsd;
 
         // Ventas de hoy separadas: al contado, a crédito (se cobran después) y cobros de deudas de hoy
         $idsCredito = VentaCredito::whereIn('orden_id', $vendidasHoy->pluck('id'))->pluck('orden_id')->all();

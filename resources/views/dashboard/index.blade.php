@@ -67,11 +67,7 @@
                         <span class="sc-avatar-deuda">{{ mb_strtoupper(mb_substr($deudor->nombre, 0, 1)) }}</span>
                         <span class="flex-grow-1 min-w-0">
                             <strong class="d-block text-truncate">{{ $deudor->nombre }}</strong>
-                            <small class="text-muted">
-                                @if($deudor->tickets > 0) Tickets ${{ number_format($deudor->tickets, 2) }} @endif
-                                @if($deudor->tickets > 0 && $deudor->credito > 0) · @endif
-                                @if($deudor->credito > 0) Crédito ${{ number_format($deudor->credito, 2) }} @endif
-                            </small>
+                            <small class="text-muted">Crédito por cobrar</small>
                         </span>
                         <span class="fw-bold text-nowrap">${{ number_format($deudor->deuda, 2) }}</span>
                     </a>

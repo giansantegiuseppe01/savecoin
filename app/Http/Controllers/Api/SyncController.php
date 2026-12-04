@@ -91,8 +91,8 @@ class SyncController extends Controller
                         'costo_insumos' => 0,
                         'beneficio_bruto' => $ordenData['total'] - $ordenData['subtotal'],
                         'estado' => $ordenData['estado'],
-                        // El crédito no es un método de pago: la deuda se guarda en ventas_credito
-                        'metodo_pago' => ($ordenData['metodo_pago'] ?? null) === 'credito' ? null : ($ordenData['metodo_pago'] ?? null),
+                        // Crédito: el método queda en la orden y la deuda se guarda en ventas_credito
+                        'metodo_pago' => $ordenData['metodo_pago'] ?? null,
                         'referencia_pago' => $ordenData['referencia_pago'] ?? null,
                         'turno' => $ordenData['turno'] ?? null,
                         'fecha_hora' => Carbon::parse($ordenData['fecha_hora'])->setTimezone(config('app.timezone')),

@@ -90,12 +90,11 @@ class ClienteController extends Controller
         $query = Cliente::query()
             ->withCount(['ordens as ordenes_total', 'ordens as tickets_abiertos' => $abiertas])
             ->withSum(['ordens as pagado_sum' => fn ($q) => $q->where('tipo', 'venta')->whereIn('estado', ['cerrada', 'completada'])], 'total')
-            ->withSum(['ordens as deuda_sum' => $abiertas], 'total')
             ->withSum(['ventasCredito as credito_pendiente' => fn ($q) => $q->pendientes()], 'saldo');
 
+        // Deudores: solo clientes con ventas a crédito pendientes
         if ($request->boolean('con_deuda')) {
-            $query->where(fn ($q) => $q->whereHas('ordens', $abiertas)
-                ->orWhereHas('ventasCredito', fn ($c) => $c->pendientes()));
+            $query->whereHas('ventasCredito', fn ($c) => $c->pendientes());
         }
 
         if ($request->filled('buscar')) {
@@ -128,8 +127,8 @@ class ClienteController extends Controller
                 'correo' => \Illuminate\Support\Facades\DB::raw('LOWER(correo)'),
                 'ordenes' => 'ordenes_total',
                 'pagado' => 'pagado_sum',
-                'debe' => 'deuda_sum',
-            ], $request->boolean('con_deuda') ? [['deuda_sum', 'desc']] : [['created_at', 'desc']]))
+                'debe' => 'credito_pendiente',
+            ], $request->boolean('con_deuda') ? [['credito_pendiente', 'desc']] : [['created_at', 'desc']]))
             ->paginate(15)
             ->withQueryString();
 
