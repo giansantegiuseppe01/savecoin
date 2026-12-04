@@ -3,10 +3,112 @@
 @section('title', 'Dashboard - SaveCoin POS')
 
 @section('content')
+<!-- INICIO: saludo, resumen del día, deudas y accesos rápidos -->
+<section class="sc-inicio mb-5">
+    <div class="sc-saludo mb-4">
+        <p class="sc-fecha mb-1">{{ now()->locale('es')->translatedFormat('l, d \d\e F Y') }}</p>
+        <h1 class="sc-titulo mb-1">{{ $inicio['saludo'] }}{{ $inicio['nombre'] ? ', '.$inicio['nombre'] : '' }}</h1>
+        <p class="text-muted mb-0">Este es el resumen de hoy.</p>
+    </div>
+
+    <div class="row g-3 mb-3">
+        <div class="col-md-6 col-xl-3">
+            <div class="card sc-metrica h-100">
+                <div class="card-body">
+                    <span class="sc-etiqueta"><i class="bi bi-cart-check me-1"></i>Ventas de hoy</span>
+                    <div class="sc-cifra">${{ number_format($inicio['ventas_hoy_usd'], 2) }}</div>
+                    <small class="text-muted">Bs {{ number_format($inicio['ventas_hoy_bs'], 2) }} · {{ $inicio['ventas_hoy_count'] }} {{ $inicio['ventas_hoy_count'] === 1 ? 'venta' : 'ventas' }}</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 col-xl-3">
+            <div class="card sc-metrica h-100">
+                <div class="card-body">
+                    <span class="sc-etiqueta"><i class="bi bi-receipt-cutoff me-1"></i>Tickets abiertos</span>
+                    <div class="sc-cifra">${{ number_format($inicio['tickets_abiertos_usd'], 2) }}</div>
+                    <small class="text-muted">{{ $inicio['tickets_abiertos_count'] }} {{ $inicio['tickets_abiertos_count'] === 1 ? 'ticket' : 'tickets' }} por cobrar</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 col-xl-3">
+            <div class="card sc-metrica sc-metrica-deuda h-100">
+                <div class="card-body">
+                    <span class="sc-etiqueta"><i class="bi bi-wallet2 me-1"></i>Deuda total</span>
+                    <div class="sc-cifra">${{ number_format($inicio['deuda_total_usd'], 2) }}</div>
+                    <small>Bs {{ number_format($inicio['deuda_total_bs'], 2) }} · {{ $inicio['clientes_con_deuda'] }} {{ $inicio['clientes_con_deuda'] === 1 ? 'cliente' : 'clientes' }}</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 col-xl-3">
+            <div class="card sc-metrica h-100">
+                <div class="card-body">
+                    <span class="sc-etiqueta"><i class="bi bi-box-seam me-1"></i>Stock bajo</span>
+                    <div class="sc-cifra">{{ $stockAlerts['stock_bajo'] }}</div>
+                    <small class="text-muted">de {{ $stockAlerts['total_insumos'] }} insumos{{ $stockAlerts['stock_critico'] > 0 ? ' · '.$stockAlerts['stock_critico'].' críticos' : '' }}</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <!-- Deudas: total y clientes con más deuda -->
+        <div class="col-lg-7">
+            <div class="card h-100">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <span><i class="bi bi-wallet2 me-2"></i>Deudas por cliente</span>
+                    <a href="{{ route('clientes.index', ['con_deuda' => 1]) }}" class="small text-decoration-none">Ver todos</a>
+                </div>
+                <div class="card-body">
+                    @forelse($inicio['deudores']->take(6) as $deudor)
+                    <a href="{{ route('clientes.index', ['con_deuda' => 1, 'buscar' => $deudor->nombre]) }}" class="sc-fila-deuda">
+                        <span class="sc-avatar-deuda">{{ mb_strtoupper(mb_substr($deudor->nombre, 0, 1)) }}</span>
+                        <span class="flex-grow-1 min-w-0">
+                            <strong class="d-block text-truncate">{{ $deudor->nombre }}</strong>
+                            <small class="text-muted">
+                                @if($deudor->tickets > 0) Tickets ${{ number_format($deudor->tickets, 2) }} @endif
+                                @if($deudor->tickets > 0 && $deudor->credito > 0) · @endif
+                                @if($deudor->credito > 0) Crédito ${{ number_format($deudor->credito, 2) }} @endif
+                            </small>
+                        </span>
+                        <span class="fw-bold text-nowrap">${{ number_format($deudor->deuda, 2) }}</span>
+                    </a>
+                    @empty
+                    <div class="text-center text-muted py-4">
+                        <i class="bi bi-check2-circle fs-3 d-block mb-2 text-success"></i>
+                        No hay deudas pendientes.
+                    </div>
+                    @endforelse
+                </div>
+            </div>
+        </div>
+
+        <!-- Accesos rápidos -->
+        <div class="col-lg-5">
+            <div class="card h-100">
+                <div class="card-header"><i class="bi bi-lightning-charge me-2"></i>Accesos rápidos</div>
+                <div class="card-body">
+                    <div class="sc-accesos">
+                        <a href="{{ route('clientes.index') }}" class="sc-acceso"><i class="bi bi-people"></i>Clientes</a>
+                        <a href="{{ route('recibos.index') }}" class="sc-acceso"><i class="bi bi-receipt"></i>Recibos</a>
+                        <a href="{{ route('productos.index') }}" class="sc-acceso"><i class="bi bi-basket"></i>Productos</a>
+                        <a href="{{ route('inventario.index') }}" class="sc-acceso"><i class="bi bi-box-seam"></i>Inventario</a>
+                        <a href="{{ route('libro-contable.index') }}" class="sc-acceso"><i class="bi bi-book"></i>Libro</a>
+                        <a href="{{ route('cuentas-por-pagar.index') }}" class="sc-acceso"><i class="bi bi-wallet"></i>Por pagar</a>
+                        <a href="{{ route('reportes.ventas-productos') }}" class="sc-acceso"><i class="bi bi-bar-chart-line"></i>Reportes</a>
+                        <a href="{{ route('configuracion.index') }}" class="sc-acceso"><i class="bi bi-gear"></i>Ajustes</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="sc-divisor mb-4"><span>Análisis financiero</span></div>
+
 <div class="row mb-4">
     <div class="col-12">
-        <h1 class="h3 mb-3"><i class="bi bi-speedometer2 me-2"></i>Dashboard Financiero</h1>
-        
+        <h2 class="h4 mb-3"><i class="bi bi-speedometer2 me-2"></i>Dashboard financiero</h2>
+
         <!-- Filtros -->
         <div class="card mb-4">
             <div class="card-body">
@@ -78,14 +180,6 @@
             <i class="bi bi-graph-up-arrow kpi-icon"></i>
             <h6 class="card-title">Beneficio Bruto</h6>
             <div class="kpi-value">Bs {{ number_format($beneficioBruto, 2) }}</div>
-        </div>
-    </div>
-    <div class="col-md-12 col-lg-2 mb-3">
-        <div class="card bg-secondary text-white">
-            <div class="card-body">
-                <h6 class="card-title"><i class="bi bi-graph-up-arrow me-1"></i>Beneficio Bruto</h6>
-                <h3 class="card-text">${{ number_format($beneficioBruto, 2) }}</h3>
-            </div>
         </div>
     </div>
 </div>

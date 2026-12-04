@@ -2,12 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Cliente;
 use App\Models\Configuracion;
 use App\Models\Orden;
 use App\Services\ReciboPdfService;
 use App\Services\StockAlertService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
 class DashboardController extends Controller
@@ -100,7 +102,10 @@ class DashboardController extends Controller
             'colaborador_id' => $colaboradorId,
         ];
 
+        $inicio = $this->resumenInicio($tasaCambio);
+
         return view('dashboard.index', compact(
+            'inicio',
             'ventasBrutas',
             'reembolsos',
             'descuentos',
@@ -117,6 +122,61 @@ class DashboardController extends Controller
             'stockBajoItems',
             'filtros'
         ));
+    }
+
+    /**
+     * Datos del inicio tipo CRM: saludo, resumen de hoy, deuda total y clientes con más deuda.
+     * La deuda de un cliente = tickets abiertos + crédito pendiente (la misma regla de Clientes).
+     */
+    private function resumenInicio(float $tasaCambio): array
+    {
+        $hora = now()->hour;
+        $saludo = $hora < 12 ? 'Buenos días' : ($hora < 19 ? 'Buenas tardes' : 'Buenas noches');
+        $nombre = explode(' ', trim((string) Auth::user()?->name))[0] ?? '';
+
+        $vendidasHoy = Orden::where('tipo', 'venta')
+            ->whereIn('estado', ['cerrada', 'completada'])
+            ->whereBetween('fecha_hora', [now()->startOfDay(), now()->endOfDay()])
+            ->get();
+
+        $bsDe = fn ($orden) => (float) $orden->total
+            * ((float) $orden->tasa_cambio > 0 ? (float) $orden->tasa_cambio : $tasaCambio);
+
+        $abiertas = Orden::where('tipo', 'venta')->where('estado', 'abierta')->get();
+        $ticketsAbiertosUsd = round((float) $abiertas->sum('total'), 2);
+
+        $deudores = Cliente::query()
+            ->withSum(['ordens as tickets_abiertos' => fn ($q) => $q->where('tipo', 'venta')->where('estado', 'abierta')], 'total')
+            ->withSum(['ventasCredito as credito_pendiente' => fn ($q) => $q->pendientes()], 'saldo')
+            ->get()
+            ->map(fn ($c) => (object) [
+                'id' => $c->id,
+                'nombre' => trim($c->nombre.' '.$c->apellido),
+                'tickets' => round((float) $c->tickets_abiertos, 2),
+                'credito' => round((float) $c->credito_pendiente, 2),
+                'deuda' => round((float) $c->tickets_abiertos + (float) $c->credito_pendiente, 2),
+            ])
+            ->filter(fn ($c) => $c->deuda > 0)
+            ->sortByDesc('deuda')
+            ->values();
+
+        $creditoUsd = round((float) $deudores->sum('credito'), 2);
+        $deudaTotalUsd = round($ticketsAbiertosUsd + $creditoUsd, 2);
+
+        return [
+            'saludo' => $saludo,
+            'nombre' => $nombre,
+            'ventas_hoy_count' => $vendidasHoy->count(),
+            'ventas_hoy_usd' => round((float) $vendidasHoy->sum('total'), 2),
+            'ventas_hoy_bs' => round((float) $vendidasHoy->sum($bsDe), 2),
+            'tickets_abiertos_count' => $abiertas->count(),
+            'tickets_abiertos_usd' => $ticketsAbiertosUsd,
+            'credito_usd' => $creditoUsd,
+            'deuda_total_usd' => $deudaTotalUsd,
+            'deuda_total_bs' => round($deudaTotalUsd * $tasaCambio, 2),
+            'clientes_con_deuda' => $deudores->count(),
+            'deudores' => $deudores,
+        ];
     }
 
     public function pdf(Request $request)

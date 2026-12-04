@@ -394,6 +394,138 @@ a.card:hover {
     margin-bottom: 0.4rem;
 }
 
+/* ---------- Inicio tipo CRM ---------- */
+.sc-fecha {
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--sc-muted);
+}
+.sc-titulo {
+    font-size: 2rem;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+}
+.min-w-0 { min-width: 0; }
+
+.sc-metrica .card-body {
+    padding: 20px 22px;
+}
+.sc-etiqueta {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--sc-muted);
+    margin-bottom: 8px;
+}
+.sc-cifra {
+    font-size: 1.75rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+    margin-bottom: 6px;
+}
+/* Deuda total: la única tarjeta con color, para que se vea de inmediato */
+.sc-metrica-deuda {
+    background: var(--sc-primary);
+    border-color: var(--sc-primary);
+    color: #fff;
+}
+.sc-metrica-deuda .sc-etiqueta,
+.sc-metrica-deuda small {
+    color: rgba(255, 255, 255, 0.78);
+}
+.sc-metrica-deuda .sc-cifra {
+    color: #fff;
+}
+
+.sc-fila-deuda {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 8px;
+    margin: 0 -8px;
+    border-radius: var(--sc-radius-sm);
+    color: var(--sc-ink);
+    text-decoration: none;
+    transition: background-color 160ms ease;
+}
+.sc-fila-deuda + .sc-fila-deuda {
+    border-top: 1px solid var(--sc-line);
+}
+.sc-fila-deuda:hover {
+    background: var(--sc-hover);
+    color: var(--sc-ink);
+}
+.sc-avatar-deuda {
+    flex: 0 0 36px;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: var(--sc-primary-soft);
+    color: var(--sc-primary);
+    font-weight: 700;
+}
+
+.sc-accesos {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+}
+.sc-acceso {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 14px;
+    border: 1px solid var(--sc-line);
+    border-radius: var(--sc-radius-sm);
+    color: var(--sc-ink-2);
+    font-weight: 600;
+    font-size: 0.9rem;
+    text-decoration: none;
+    transition: background-color 160ms ease, border-color 160ms ease, transform 150ms var(--sc-ease-out);
+}
+.sc-acceso i {
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    border-radius: 12px;
+    background: var(--sc-primary-soft);
+    color: var(--sc-primary);
+    font-size: 1rem;
+}
+.sc-acceso:hover {
+    background: var(--sc-hover);
+    border-color: #d8d5cc;
+    color: var(--sc-ink);
+}
+.sc-acceso:active {
+    transform: scale(0.97);
+}
+
+.sc-divisor {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    color: var(--sc-muted);
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+}
+.sc-divisor::before,
+.sc-divisor::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--sc-line);
+}
+
 /* ---------- Ventanas emergentes ---------- */
 .modal-content {
     border: 1px solid var(--sc-line);
