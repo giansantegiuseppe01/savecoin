@@ -249,6 +249,9 @@
             </div>
             <div class="card-body">
                 <canvas id="ventasChart" height="100"></canvas>
+                @if($desgloseDiario->isEmpty())
+                    <p class="text-muted text-center mt-3 mb-0">No hay ventas en el período seleccionado.</p>
+                @endif
             </div>
         </div>
     </div>
@@ -333,22 +336,21 @@ document.addEventListener('DOMContentLoaded', function() {
     const ctx = document.getElementById('ventasChart').getContext('2d');
     
     @php
-        $fechas = $ventasPorDia->pluck('fecha')->map(function($fecha) {
-            return \Carbon\Carbon::parse($fecha)->format('d/m');
-        })->toArray();
-        $brutos = $ventasPorDia->pluck('bruto')->toArray();
-        $netos = $ventasPorDia->pluck('neto')->toArray();
-        $beneficios = $ventasPorDia->pluck('beneficio')->toArray();
+        // Mismos datos que la tabla diaria (ya en Bs). Se convierten a número: PostgreSQL
+        // devuelve las sumas como texto y Chart.js no dibuja series de texto.
+        $fechas = $desgloseDiario->map(fn ($d) => \Carbon\Carbon::parse($d->fecha)->format('d/m'))->values()->all();
+        $netos = $desgloseDiario->map(fn ($d) => round((float) $d->neto, 2))->values()->all();
+        $beneficios = $desgloseDiario->map(fn ($d) => round((float) $d->beneficio, 2))->values()->all();
     @endphp
 
     new Chart(ctx, {
         type: 'line',
         data: {
-            labels: {{ json_encode($fechas) }},
+            labels: {!! json_encode($fechas) !!},
             datasets: [
                 {
                     label: 'Ventas Netas',
-                    data: {{ json_encode($netos) }},
+                    data: {!! json_encode($netos) !!},
                     borderColor: 'rgb(75, 192, 192)',
                     backgroundColor: 'rgba(75, 192, 192, 0.1)',
                     tension: 0.1,
@@ -356,7 +358,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 },
                 {
                     label: 'Beneficio Bruto',
-                    data: {{ json_encode($beneficios) }},
+                    data: {!! json_encode($beneficios) !!},
                     borderColor: 'rgb(108, 117, 125)',
                     backgroundColor: 'rgba(108, 117, 125, 0.1)',
                     tension: 0.1,
@@ -374,7 +376,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 tooltip: {
                     callbacks: {
                         label: function(context) {
-                            return context.dataset.label + ': $' + context.parsed.y.toFixed(2);
+                            return context.dataset.label + ': Bs ' + context.parsed.y.toLocaleString('es-VE', {minimumFractionDigits: 2, maximumFractionDigits: 2});
                         }
                     }
                 }
@@ -384,7 +386,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     beginAtZero: true,
                     ticks: {
                         callback: function(value) {
-                            return '$' + value.toFixed(0);
+                            return 'Bs ' + Number(value).toLocaleString('es-VE', {maximumFractionDigits: 0});
                         }
                     }
                 }
