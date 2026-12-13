@@ -69,10 +69,7 @@
                     <button class="btn btn-success me-2" data-bs-toggle="modal" data-bs-target="#crearInsumoModal">
                         <i class="bi bi-plus-circle me-1"></i>Nuevo Insumo
                     </button>
-                    <button class="btn btn-outline-primary me-2" data-bs-toggle="modal" data-bs-target="#cargaMasivaModal">
-                        <i class="bi bi-list-check me-1"></i>Carga masiva
-                    </button>
-                    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#movimientoStockModal">
+                    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#cargaMasivaModal">
                         <i class="bi bi-arrow-left-right me-1"></i>Nuevo Movimiento
                     </button>
                 </div>
@@ -333,60 +330,6 @@
 </div>
 
 <!-- Modal Movimiento de Stock -->
-<div class="modal fade" id="movimientoStockModal" tabindex="-1">
-    <div class="modal-dialog modal-dialog-scrollable">
-        <div class="modal-content">
-            <div class="modal-header bg-primary text-white">
-                <h5 class="modal-title"><i class="bi bi-arrow-left-right me-2"></i>Movimiento de Stock</h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-            </div>
-            <form id="formMovimientoStock" action="{{ route('inventario.agregar-stock') }}" method="POST">
-                @csrf
-                <div class="modal-body">
-                    <div class="mb-3">
-                        <label class="form-label">Tipo de Movimiento *</label>
-                        <div class="btn-group w-100" role="group">
-                            <input type="radio" class="btn-check" name="tipo_movimiento" id="tipoEntrada" value="entrada" checked>
-                            <label class="btn btn-outline-success" for="tipoEntrada">
-                                <i class="bi bi-plus-circle me-1"></i>Agregar Stock
-                            </label>
-                            <input type="radio" class="btn-check" name="tipo_movimiento" id="tipoSalida" value="salida">
-                            <label class="btn btn-outline-warning" for="tipoSalida">
-                                <i class="bi bi-dash-circle me-1"></i>Descontar Stock
-                            </label>
-                        </div>
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label">Insumo *</label>
-                        <select name="insumo_id" class="form-select" required>
-                            <option value="">Seleccionar insumo...</option>
-                            @foreach($todosInsumos as $insumo)
-                            <option value="{{ $insumo->id }}">{{ $insumo->nombre }} (Stock: {{ number_format($insumo->stock_actual, 0) }} {{ $insumo->unidad_medida }}){{ $insumo->activo ? '' : ' - inactivo' }}</option>
-                            @endforeach
-                        </select>
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label">Cantidad *</label>
-                        <input type="number" name="cantidad" class="form-control" 
-                               step="0.0001" min="0.0001" required>
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label">Motivo *</label>
-                        <textarea name="motivo" class="form-control" rows="3" 
-                                  placeholder="Describa el motivo de este movimiento..." required></textarea>
-                    </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-                    <button type="submit" class="btn btn-primary">
-                        <i class="bi bi-check-circle me-1"></i>Procesar Movimiento
-                    </button>
-                </div>
-            </form>
-        </div>
-    </div>
-</div>
-
 <div class="modal fade" id="cargaMasivaModal" tabindex="-1">
     <div class="modal-dialog modal-lg modal-dialog-scrollable">
         <div class="modal-content">
@@ -649,7 +592,7 @@ document.getElementById('formCargaMasiva').addEventListener('submit', function (
 });
 
 // Manejar envío de formularios con AJAX
-document.querySelectorAll('#formCrearInsumo, #formEditarInsumo, #formMovimientoStock').forEach(form => {
+document.querySelectorAll('#formCrearInsumo, #formEditarInsumo').forEach(form => {
     form.addEventListener('submit', function(e) {
         e.preventDefault();
         
