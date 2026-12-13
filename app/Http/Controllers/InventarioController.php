@@ -185,9 +185,12 @@ class InventarioController extends Controller
 
             $this->guardarReceta($insumo, $validated);
 
+            // Un cambio de precio o de receta actualiza los preparados y los costos de los productos
+            app(InventarioService::class)->recalcularCostos();
+
             return response()->json([
                 'success' => true,
-                'message' => 'Insumo actualizado exitosamente.',
+                'message' => 'Insumo actualizado exitosamente. Costos de productos recalculados.',
             ]);
 
         } catch (ValidationException $e) {

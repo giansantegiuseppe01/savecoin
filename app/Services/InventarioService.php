@@ -170,4 +170,32 @@ class InventarioService
         // Los costos de los ingredientes pueden haber cambiado desde la última preparación
         $preparado->recalcularCostoPreparado();
     }
+
+    /**
+     * Recalcula en cascada los costos después de cambiar el precio de un insumo o su receta:
+     * primero los preparados (un preparado puede usar a otro) y luego el costo de producción
+     * de todos los productos y combos.
+     */
+    public function recalcularCostos(): void
+    {
+        $preparados = Insumo::with('ingredientes')->get()->filter->esPreparado()->values();
+
+        // Una pasada por nivel de anidamiento basta; se repite hasta que ya no cambie nada
+        for ($pasada = 0; $pasada <= $preparados->count(); $pasada++) {
+            $cambio = false;
+            foreach ($preparados as $preparado) {
+                $antes = (float) $preparado->costo_unitario;
+                $preparado->refresh();
+                $preparado->recalcularCostoPreparado();
+                $cambio = $cambio || (float) $preparado->costo_unitario !== $antes;
+            }
+            if (! $cambio) {
+                break;
+            }
+        }
+
+        Producto::with(['insumos', 'componentes'])->get()->each(
+            fn (Producto $producto) => $producto->update(['costo_produccion' => $producto->costoCalculado()])
+        );
+    }
 }
