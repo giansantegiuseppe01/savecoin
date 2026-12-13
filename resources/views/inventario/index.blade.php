@@ -475,17 +475,37 @@ function agregarIngrediente(prefijo, insumoId = '', cantidad = '') {
     const propio = prefijo === 'editar' ? document.getElementById('editarInsumoId').value : '';
     const opciones = INSUMOS_DISPONIBLES
         .filter(i => String(i.id) !== String(propio))
-        .map(i => `<option value="${i.id}" ${String(i.id) === String(insumoId) ? 'selected' : ''}>${i.nombre.replace(/</g, '&lt;')} (${i.unidad_medida})</option>`)
+        .map(i => `<option value="${i.id}" data-unidad="${i.unidad_medida}" ${String(i.id) === String(insumoId) ? 'selected' : ''}>${i.nombre.replace(/</g, '&lt;')}</option>`)
         .join('');
+    const seleccionado = INSUMOS_DISPONIBLES.find(i => String(i.id) === String(insumoId));
+    const unidad = seleccionado ? seleccionado.unidad_medida : '';
+
+    // Una sola tarjeta por ingrediente, en dos líneas:
+    //  1) ingrediente y su unidad (en la misma línea)   2) cantidad
     const fila = document.createElement('div');
-    fila.className = 'input-group mb-2';
+    fila.className = 'border rounded p-2 mb-2 bg-white';
     fila.innerHTML = `
-        <select name="ingredientes[${n}][insumo_id]" class="form-select" required>
-            <option value="">Insumo...</option>${opciones}
-        </select>
-        <input type="number" name="ingredientes[${n}][cantidad]" class="form-control" step="0.0001" min="0.0001" placeholder="Cantidad" value="${cantidad}" required style="max-width:130px">
-        <button type="button" class="btn btn-outline-danger" onclick="this.parentElement.remove()"><i class="bi bi-x"></i></button>`;
+        <div class="d-flex align-items-center gap-2 mb-2">
+            <select name="ingredientes[${n}][insumo_id]" class="form-select" required onchange="actualizarUnidadIngrediente(this)">
+                <option value="">Seleccionar ingrediente...</option>${opciones}
+            </select>
+            <span class="badge bg-light text-dark border unidad-ingrediente" style="min-width:64px">${unidad || 'Unidad'}</span>
+            <button type="button" class="btn btn-outline-danger btn-sm" onclick="this.closest('.border').remove()" title="Quitar"><i class="bi bi-x"></i></button>
+        </div>
+        <div class="input-group">
+            <span class="input-group-text">Cantidad</span>
+            <input type="number" name="ingredientes[${n}][cantidad]" class="form-control" step="0.0001" min="0.0001" placeholder="0" value="${cantidad}" required>
+            <span class="input-group-text cantidad-unidad">${unidad}</span>
+        </div>`;
     document.getElementById(prefijo + 'Filas').appendChild(fila);
+}
+
+// Al elegir el ingrediente se muestra su unidad en la misma línea y junto a la cantidad
+function actualizarUnidadIngrediente(select) {
+    const tarjeta = select.closest('.border');
+    const unidad = select.selectedOptions[0]?.dataset.unidad || 'Unidad';
+    tarjeta.querySelector('.unidad-ingrediente').textContent = select.value ? unidad : 'Unidad';
+    tarjeta.querySelector('.cantidad-unidad').textContent = select.value ? unidad : '';
 }
 
 function abrirModalEditar(id, codigo, nombre, descripcion, unidadMedida, costoUnitario, stockActual, stockMinimo, activo, rendimiento = null, ingredientes = []) {
