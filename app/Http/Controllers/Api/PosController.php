@@ -291,6 +291,14 @@ class PosController extends Controller
                 ], 400);
             }
 
+            // La tablet puede asignar (o cambiar) el cliente después de abrir la orden.
+            // Antes el cliente solo se guardaba al crear la orden, así que una orden ya
+            // existente llegaba al cobro sin cliente y la venta a crédito se rechazaba.
+            if ($request->filled('cliente_id') && Cliente::whereKey($request->input('cliente_id'))->exists()) {
+                $orden->cliente_id = $request->input('cliente_id');
+                $orden->cliente_nombre = $request->input('cliente_nombre') ?? $orden->cliente_nombre;
+            }
+
             $validated = $request->validate([
                 'estado' => 'required|in:abierta,cerrada,anulada',
                 'metodo_pago' => 'nullable|in:efectivo,tarjeta,transferencia,mixto,credito',
