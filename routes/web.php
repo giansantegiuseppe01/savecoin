@@ -104,6 +104,7 @@ Route::middleware(['auth', 'admin'])->group(function () {
         Route::put('/', [InventarioController::class, 'update'])->name('update');
         Route::delete('/{id}', [InventarioController::class, 'destroy'])->name('destroy');
         Route::post('/agregar-stock', [InventarioController::class, 'agregarStock'])->name('agregar-stock');
+        Route::post('/agregar-stock-masivo', [InventarioController::class, 'agregarStockMasivo'])->name('agregar-stock-masivo');
         Route::get('/bitacora', [InventarioController::class, 'bitacora'])->name('bitacora');
         Route::get('/bitacora/pdf', [InventarioController::class, 'bitacoraPdf'])->name('bitacora-pdf');
         Route::get('/pdf', [InventarioController::class, 'pdf'])->name('pdf');

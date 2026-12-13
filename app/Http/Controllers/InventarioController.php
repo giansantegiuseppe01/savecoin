@@ -343,6 +343,73 @@ class InventarioController extends Controller
         }
     }
 
+    /**
+     * Carga o descarga de varios insumos en una sola operación. Todo o nada: si una línea
+     * falla (p. ej. stock insuficiente), no se aplica ninguna.
+     */
+    public function agregarStockMasivo(Request $request)
+    {
+        try {
+            $validated = $request->validate([
+                'tipo_movimiento' => 'required|in:entrada,salida',
+                'motivo' => 'required|string|max:500',
+                'items' => 'required|array|min:1|max:200',
+                'items.*.insumo_id' => 'required|distinct|exists:insumos,id',
+                'items.*.cantidad' => 'required|numeric|gt:0',
+            ], [
+                'items.*.insumo_id.distinct' => 'Un mismo insumo no puede aparecer dos veces en la carga.',
+            ]);
+
+            DB::beginTransaction();
+
+            $servicio = app(InventarioService::class);
+            $aplicados = 0;
+
+            foreach ($validated['items'] as $item) {
+                $insumo = Insumo::findOrFail($item['insumo_id']);
+
+                try {
+                    $servicio->registrarMovimiento(
+                        $insumo,
+                        $validated['tipo_movimiento'],
+                        (float) $item['cantidad'],
+                        $validated['motivo'],
+                        Auth::id(),
+                    );
+                } catch (\DomainException $e) {
+                    DB::rollBack();
+
+                    return response()->json(['success' => false, 'message' => $e->getMessage()], 400);
+                }
+                $aplicados++;
+            }
+
+            DB::commit();
+
+            return response()->json([
+                'success' => true,
+                'message' => "Carga masiva registrada: {$aplicados} insumo(s) actualizados.",
+            ]);
+
+        } catch (ValidationException $e) {
+            DB::rollBack();
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Revise las líneas de la carga.',
+                'errors' => $e->errors(),
+            ], 422);
+        } catch (\Exception $e) {
+            report($e);
+            DB::rollBack();
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Error al registrar la carga masiva.',
+            ], 500);
+        }
+    }
+
     public function bitacora(Request $request)
     {
         // Solo movimientos manuales: las ventas descuentan stock sin pasar por la bitácora

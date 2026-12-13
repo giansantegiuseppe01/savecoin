@@ -69,6 +69,9 @@
                     <button class="btn btn-success me-2" data-bs-toggle="modal" data-bs-target="#crearInsumoModal">
                         <i class="bi bi-plus-circle me-1"></i>Nuevo Insumo
                     </button>
+                    <button class="btn btn-outline-primary me-2" data-bs-toggle="modal" data-bs-target="#cargaMasivaModal">
+                        <i class="bi bi-list-check me-1"></i>Carga masiva
+                    </button>
                     <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#movimientoStockModal">
                         <i class="bi bi-arrow-left-right me-1"></i>Nuevo Movimiento
                     </button>
@@ -383,6 +386,63 @@
         </div>
     </div>
 </div>
+
+<div class="modal fade" id="cargaMasivaModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title"><i class="bi bi-list-check me-2"></i>Carga masiva de inventario</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="formCargaMasiva" action="{{ route('inventario.agregar-stock-masivo') }}" method="POST">
+                @csrf
+                <div class="modal-body">
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-5">
+                            <label class="form-label">Tipo de movimiento *</label>
+                            <div class="btn-group w-100" role="group">
+                                <input type="radio" class="btn-check" name="tipo_movimiento" id="masivaEntrada" value="entrada" checked>
+                                <label class="btn btn-outline-success" for="masivaEntrada">Cargar</label>
+                                <input type="radio" class="btn-check" name="tipo_movimiento" id="masivaSalida" value="salida">
+                                <label class="btn btn-outline-warning" for="masivaSalida">Descargar</label>
+                            </div>
+                        </div>
+                        <div class="col-md-7">
+                            <label class="form-label">Motivo *</label>
+                            <input type="text" name="motivo" class="form-control" maxlength="500"
+                                   placeholder="Ej.: compra al proveedor del 13/12" required>
+                        </div>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table table-sm align-middle mb-2">
+                            <thead>
+                                <tr>
+                                    <th>Insumo</th>
+                                    <th style="width: 180px;">Cantidad</th>
+                                    <th style="width: 40px;"></th>
+                                </tr>
+                            </thead>
+                            <tbody id="masivaFilas"></tbody>
+                        </table>
+                    </div>
+                    <button type="button" class="btn btn-sm btn-outline-primary" onclick="agregarFilaMasiva()">
+                        <i class="bi bi-plus"></i> Agregar insumo
+                    </button>
+                    <div class="small text-muted mt-2">
+                        Todas las líneas se aplican juntas: si una falla (por ejemplo, stock insuficiente), no se guarda ninguna.
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check-circle me-1"></i>Procesar carga
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
 @endsection
 
 @push('scripts')
@@ -476,6 +536,97 @@ function eliminarInsumo(insumoId, nombre) {
 
 // Los campos de receta empiezan desactivados hasta marcar "Es un insumo preparado"
 alternarReceta('crear');
+
+// Carga masiva: una fila por insumo, todas se envían juntas
+function agregarFilaMasiva() {
+    const tbody = document.getElementById('masivaFilas');
+    const fila = document.createElement('tr');
+
+    const celdaInsumo = document.createElement('td');
+    const select = document.createElement('select');
+    select.className = 'form-select form-select-sm';
+    select.name = 'items_insumo[]';
+    select.required = true;
+    const vacio = document.createElement('option');
+    vacio.value = '';
+    vacio.textContent = 'Seleccionar insumo...';
+    select.appendChild(vacio);
+    INSUMOS_DISPONIBLES.forEach(i => {
+        const opt = document.createElement('option');
+        opt.value = i.id;
+        opt.textContent = i.nombre + ' (' + i.unidad_medida + ')' + (i.activo ? '' : ' - inactivo');
+        select.appendChild(opt);
+    });
+    celdaInsumo.appendChild(select);
+
+    const celdaCantidad = document.createElement('td');
+    const cantidad = document.createElement('input');
+    cantidad.type = 'number';
+    cantidad.name = 'items_cantidad[]';
+    cantidad.className = 'form-control form-control-sm';
+    cantidad.step = '0.0001';
+    cantidad.min = '0.0001';
+    cantidad.required = true;
+    cantidad.placeholder = 'Ej.: 1250';
+    celdaCantidad.appendChild(cantidad);
+
+    const celdaQuitar = document.createElement('td');
+    const quitar = document.createElement('button');
+    quitar.type = 'button';
+    quitar.className = 'btn btn-sm btn-outline-danger';
+    quitar.innerHTML = '<i class="bi bi-x"></i>';
+    quitar.onclick = () => fila.remove();
+    celdaQuitar.appendChild(quitar);
+
+    fila.append(celdaInsumo, celdaCantidad, celdaQuitar);
+    tbody.appendChild(fila);
+    select.focus();
+}
+
+document.getElementById('cargaMasivaModal').addEventListener('show.bs.modal', () => {
+    const tbody = document.getElementById('masivaFilas');
+    if (tbody.children.length === 0) agregarFilaMasiva();
+});
+
+document.getElementById('formCargaMasiva').addEventListener('submit', function (e) {
+    e.preventDefault();
+
+    const filas = [...document.querySelectorAll('#masivaFilas tr')];
+    const items = filas.map(fila => ({
+        insumo_id: fila.querySelector('select').value,
+        cantidad: fila.querySelector('input').value,
+    }));
+    if (items.length === 0) {
+        alert('Agregue al menos un insumo.');
+        return;
+    }
+
+    const payload = {
+        tipo_movimiento: this.querySelector('input[name="tipo_movimiento"]:checked').value,
+        motivo: this.querySelector('input[name="motivo"]').value,
+        items: items,
+    };
+
+    fetch(this.action, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content ||
+                            document.querySelector('input[name="_token"]').value,
+        },
+        body: JSON.stringify(payload),
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            location.reload();
+        } else {
+            alert(data.message || 'Error al procesar la carga');
+        }
+    })
+    .catch(error => alert('Error de conexión: ' + error.message));
+});
 
 // Manejar envío de formularios con AJAX
 document.querySelectorAll('#formCrearInsumo, #formEditarInsumo, #formMovimientoStock').forEach(form => {
